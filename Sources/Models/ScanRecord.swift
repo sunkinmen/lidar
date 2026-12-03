@@ -67,7 +67,7 @@ struct ScanRecord: Identifiable, Codable, Hashable {
 final class ScanStore: ObservableObject {
     @Published private(set) var records: [ScanRecord] = []
 
-    static var scansRootDirectory: URL {
+    nonisolated static var scansRootDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return docs.appendingPathComponent("Scans", isDirectory: true)
     }

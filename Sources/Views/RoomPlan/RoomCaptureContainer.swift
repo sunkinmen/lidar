@@ -54,8 +54,8 @@ final class RoomCaptureController: ObservableObject {
 struct RoomCaptureContainer: UIViewRepresentable {
     @ObservedObject var controller: RoomCaptureController
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(controller: controller)
+    func makeCoordinator() -> RoomCaptureCoordinator {
+        RoomCaptureCoordinator(controller: controller)
     }
 
     func makeUIView(context: Context) -> RoomCaptureView {
@@ -72,38 +72,39 @@ struct RoomCaptureContainer: UIViewRepresentable {
 
     func updateUIView(_ uiView: RoomCaptureView, context: Context) {}
 
-    static func dismantleUIView(_ uiView: RoomCaptureView, coordinator: Coordinator) {
+    static func dismantleUIView(_ uiView: RoomCaptureView, coordinator: RoomCaptureCoordinator) {
         uiView.captureSession.stop()
     }
+}
 
-    final class Coordinator: NSObject, RoomCaptureViewDelegate {
-        private let controller: RoomCaptureController
+@objc(RoomCaptureCoordinator)
+final class RoomCaptureCoordinator: NSObject, RoomCaptureViewDelegate {
+    private let controller: RoomCaptureController
 
-        init(controller: RoomCaptureController) {
-            self.controller = controller
-            super.init()
-        }
+    init(controller: RoomCaptureController) {
+        self.controller = controller
+        super.init()
+    }
 
-        required init?(coder: NSCoder) {
-            fatalError("init(coder:) is not used for SwiftUI RoomCaptureContainer")
-        }
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used for SwiftUI RoomCaptureContainer")
+    }
 
-        func encode(with coder: NSCoder) {}
+    func encode(with coder: NSCoder) {}
 
-        func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: Error?) -> Bool {
-            if let error {
-                Task { @MainActor in
-                    controller.handleResult(nil, error: error)
-                }
-                return false
-            }
-            return true
-        }
-
-        func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
+    func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: Error?) -> Bool {
+        if let error {
             Task { @MainActor in
-                controller.handleResult(processedResult, error: error)
+                controller.handleResult(nil, error: error)
             }
+            return false
+        }
+        return true
+    }
+
+    func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
+        Task { @MainActor in
+            controller.handleResult(processedResult, error: error)
         }
     }
 }
