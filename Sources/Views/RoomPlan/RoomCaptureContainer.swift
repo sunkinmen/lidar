@@ -20,7 +20,7 @@ final class RoomCaptureController: ObservableObject {
         capturedRoom = nil
         isProcessing = false
         isScanning = true
-        let config = RoomCaptureSession.Configuration()
+        var config = RoomCaptureSession.Configuration()
         config.isCoachingEnabled = true
         captureView?.captureSession.run(configuration: config)
     }

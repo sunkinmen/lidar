@@ -154,15 +154,16 @@ final class LiDARScannerController: ObservableObject {
         guard length > 0.001 else { return }
 
         let mid = (start + end) * 0.5
-        let cylinder = ModelEntity(
-            mesh: .generateCylinder(height: length, radius: 0.0035),
+        // Use generateBox (iOS 13+) instead of generateCylinder (iOS 18+ only)
+        let lineEntity = ModelEntity(
+            mesh: .generateBox(size: SIMD3<Float>(0.005, length, 0.005)),
             materials: [SimpleMaterial(color: .systemYellow, isMetallic: false)]
         )
         let direction = simd_normalize(vector)
-        cylinder.orientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: direction)
+        lineEntity.orientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: direction)
 
         let anchor = AnchorEntity(world: mid)
-        anchor.addChild(cylinder)
+        anchor.addChild(lineEntity)
         arView.scene.addAnchor(anchor)
         measureAnchors.append(anchor)
     }
